@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Twin Windows — Spot the Difference</title>
+<style>
+  :root{
+    --ink:#f4ead8; --ink-dim:#c9b995; --panel:#221a33; --panel-2:#2d2145;
+    --gold:#f2b64f; --gold-2:#ffd98a; --teal:#39d0c4; --rose:#ff6b81;
+    --line:#4a3a6b; --shadow:0 18px 50px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:Georgia,'Times New Roman',serif;color:var(--ink);
+    background:
+      radial-gradient(1100px 520px at 18% -8%, #3d2a63 0%, transparent 60%),
+      radial-gradient(900px 500px at 88% -10%, #173f4a 0%, transparent 55%),
+      linear-gradient(180deg,#171126 0%,#100b1e 55%,#0b0716 100%);
+    padding:14px 18px 16px;
+  }
+  #app{max-width:1240px;margin:0 auto}
+  header{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    padding:10px 16px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:230px}
+  .brand .mark{
+    width:44px;height:44px;border-radius:12px;flex:0 0 auto;position:relative;
+    background:linear-gradient(135deg,#f2b64f,#ff6b81);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);
+  }
+  .brand .mark::before,.brand .mark::after{
+    content:"";position:absolute;top:9px;width:15px;height:26px;border-radius:7px 7px 3px 3px;
+    background:rgba(23,17,38,.85);
+  }
+  .brand .mark::before{left:6px}
+  .brand .mark::after{right:6px;background:rgba(23,17,38,.45)}
+  h1{font-size:23px;line-height:1.05;margin:0;letter-spacing:.4px}
+  h1 small{display:block;font-size:11.5px;letter-spacing:2.6px;text-transform:uppercase;color:var(--gold-2);margin-top:3px}
+  .hud{display:flex;align-items:stretch;gap:10px;flex:1;flex-wrap:wrap;justify-content:flex-end}
+  .stat{
+    background:rgba(10,6,22,.55);border:1px solid var(--line);border-radius:12px;
+    padding:5px 13px 7px;text-align:center;min-width:92px;
+  }
+  .stat .label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim)}
+  .stat .value{font-size:23px;font-weight:bold;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat.remaining{min-width:150px;border-color:var(--gold);background:rgba(80,52,8,.45)}
+  .stat.remaining .value{color:var(--gold-2);font-size:27px}
+  .stat .value.low{color:var(--rose)}
+  #dots{display:flex;gap:4px;justify-content:center;margin-top:3px}
+  #dots i{width:9px;height:9px;border-radius:50%;background:#57467e;display:block}
+  #dots i.found{background:var(--teal);box-shadow:0 0 7px var(--teal)}
+  #timebar-wrap{height:6px;background:#171126;border-radius:3px;margin-top:5px;overflow:hidden}
+  #timebar{height:100%;width:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:3px;transition:width .25s linear}
+  #timebar.low{background:linear-gradient(90deg,var(--rose),#ff9a5c)}
+  .buttons{display:flex;gap:8px;align-items:center}
+  button{
+    font-family:inherit;font-size:14.5px;font-weight:bold;cursor:pointer;color:#241335;
+    background:linear-gradient(180deg,var(--gold-2),var(--gold));
+    border:1px solid #a8731f;border-radius:11px;padding:9px 15px;
+    box-shadow:0 3px 0 #a8731f,0 8px 18px rgba(0,0,0,.35);
+  }
+  button:hover{filter:brightness(1.07)}
+  button:active{transform:translateY(2px);box-shadow:0 1px 0 #a8731f}
+  button.ghost{background:rgba(10,6,22,.55);color:var(--ink);border-color:var(--line);box-shadow:none}
+  button:disabled{opacity:.45;cursor:default;transform:none}
+  button .key{
+    display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;font-size:11px;
+    background:rgba(36,19,53,.18);border:1px solid rgba(36,19,53,.35);vertical-align:1px;
+  }
+  button.ghost .key{background:rgba(255,255,255,.1);border-color:var(--line)}
+  #stage{position:relative;margin-top:14px}
+  #panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  figure.frame{
+    margin:0;background:linear-gradient(180deg,#33265a,#211840);
+    border:1px solid var(--line);border-radius:18px;padding:10px 10px 8px;box-shadow:var(--shadow);
+  }
+  figure.frame figcaption{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:12px;letter-spacing:2.2px;text-transform:uppercase;color:var(--ink-dim);
+    padding:1px 4px 8px;
+  }
+  figure.frame figcaption b{color:var(--gold-2)}
+  canvas.scene{
+    display:block;width:100%;height:auto;border-radius:11px;cursor:crosshair;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.4);background:#000;
+  }
+  #message{
+    margin-top:12px;min-height:24px;text-align:center;font-size:17px;font-style:italic;color:var(--gold-2);
+  }
+  #message.bad{color:var(--rose)}
+  footer{
+    margin-top:6px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    font-size:13px;color:var(--ink-dim);
+  }
+  footer kbd{
+    font-family:inherit;background:#2d2145;border:1px solid var(--line);border-bottom-width:2px;
+    border-radius:5px;padding:0 6px;color:var(--ink);font-size:12px;
+  }
+  .overlay{
+    position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(9,5,20,.62);border-radius:18px;z-index:5;padding:20px;
+  }
+  .overlay.show{display:flex}
+  .card{
+    max-width:760px;width:100%;text-align:center;padding:28px 34px 26px;border-radius:20px;
+    background:linear-gradient(180deg,#34265e,#1e153d);border:1px solid #6a549e;box-shadow:var(--shadow);
+  }
+  .card h2{margin:0 0 6px;font-size:38px;letter-spacing:.5px}
+  .card h2 .accent{color:var(--gold)}
+  .card p{margin:6px auto 14px;font-size:16.5px;line-height:1.45;color:#e8dcbf;max-width:600px}
+  .levels{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:16px 0 18px}
+  .level-card{
+    text-align:left;color:var(--ink);background:rgba(10,6,22,.55);border:1px solid var(--line);
+    border-radius:14px;padding:13px 14px;box-shadow:none;font-weight:normal;
+  }
+  .level-card:hover{border-color:var(--gold)}
+  .level-card .num{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--teal)}
+  .level-card .name{display:block;font-size:18px;font-weight:bold;margin:3px 0 5px}
+  .level-card .meta{display:block;font-size:12.5px;color:var(--ink-dim);line-height:1.5}
+  .level-card .stars{color:var(--gold);letter-spacing:2px;font-size:13px}
+  .big-score{font-size:52px;font-weight:bold;color:var(--gold-2);line-height:1;margin:8px 0 2px}
+  .score-rows{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0 18px}
+  .score-rows .stat{min-width:118px}
+  #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  @media (max-width:900px){
+    #panels{grid-template-columns:1fr}
+    .levels{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="mark" aria-hidden="true"></div>
+      <h1>The Twin Windows<small>Spot the difference</small></h1>
+    </div>
+    <div class="hud" aria-label="Game status">
+      <div class="stat"><div class="label">Scene</div><div class="value" id="hud-level" style="font-size:18px;padding-top:4px">—</div></div>
+      <div class="stat remaining">
+        <div class="label">Differences left</div>
+        <div class="value" id="hud-left">–</div>
+        <div id="dots" aria-hidden="true"></div>
+      </div>
+      <div class="stat"><div class="label">Score</div><div class="value" id="hud-score">0</div></div>
+      <div class="stat">
+        <div class="label">Time</div><div class="value" id="hud-time">0:00</div>
+        <div id="timebar-wrap"><div id="timebar"></div></div>
+      </div>
+      <div class="stat"><div class="label">Hints</div><div class="value" id="hud-hints">–</div></div>
+      <div class="stat"><div class="label">Streak</div><div class="value" id="hud-streak">–</div></div>
+    </div>
+    <div class="buttons">
+      <button id="btn-hint" type="button">Hint<span class="key">H</span></button>
+      <button id="btn-pause" type="button" class="ghost">Pause<span class="key">P</span></button>
+      <button id="btn-restart" type="button" class="ghost">Restart<span class="key">R</span></button>
+    </div>
+  </header>
+
+  <div id="stage">
+    <div id="panels">
+      <figure class="frame">
+        <figcaption><span><b>Left window</b> · the original</span><span id="cap-left">click a difference</span></figcaption>
+        <canvas class="scene" id="canvas-left" width="560" height="420"
+          aria-label="Left picture, the original scene. Click where it differs from the right picture."></canvas>
+      </figure>
+      <figure class="frame">
+        <figcaption><span><b>Right window</b> · the twin</span><span id="cap-right">something is off…</span></figcaption>
+        <canvas class="scene" id="canvas-right" width="560" height="420"
+          aria-label="Right picture, the altered twin scene. Click where it differs from the left picture."></canvas>
+      </figure>
+    </div>
+
+    <div class="overlay" id="overlay-title">
+      <div class="card">
+        <h2>Two windows, <span class="accent">one small lie</span> after another.</h2>
+        <p>Each pair of pictures looks identical — until you look closer. Click every difference
+           before the clock runs out. A wrong click costs 5 seconds; a hint rings one hiding place.
+           Clear a scene to unlock the next.</p>
+        <div class="levels" id="level-cards"></div>
+        <button id="btn-start" type="button">Start scene 1<span class="key">Enter</span></button>
+        <p id="best-line" style="margin-top:14px;font-size:13.5px;color:var(--ink-dim)"></p>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay-pause">
+      <div class="card">
+        <h2>Paused</h2>
+        <p>The twin windows wait. No peeking while the clock is stopped — the pictures are covered.</p>
+        <button id="btn-resume" type="button">Resume<span class="key">P</span></button>
+        <button id="btn-quit" type="button" class="ghost">Scenes<span class="key">Esc</span></button>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay-end">
+      <div class="card">
+        <h2 id="end-title">Scene clear!</h2>
+        <p id="end-text"></p>
+        <div class="big-score" id="end-score">0</div>
+        <div class="score-rows">
+          <div class="stat"><div class="label">Found</div><div class="value" id="end-found">0/0</div></div>
+          <div class="stat"><div class="label">Time bonus</div><div class="value" id="end-bonus">0</div></div>
+          <div class="stat"><div class="label">Mistakes</div><div class="value" id="end-mistakes">0</div></div>
+          <div class="stat"><div class="label">Best streak</div><div class="value" id="end-streak">0</div></div>
+        </div>
+        <button id="btn-next" type="button">Next scene<span class="key">Enter</span></button>
+        <button id="btn-replay" type="button" class="ghost">Replay<span class="key">R</span></button>
+        <button id="btn-scenes" type="button" class="ghost">Scenes</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="message" role="status"></div>
+  <footer>
+    <span><kbd>Click</kbd> either picture to mark a difference · <kbd>H</kbd> hint · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>1</kbd>–<kbd>4</kbd> scene · <kbd>M</kbd> magnifier</span>
+    <span>Keyboard aim: <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> move the ring, <kbd>Enter</kbd> marks it · works fully offline</span>
+  </footer>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
